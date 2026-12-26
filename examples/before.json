@@ -1,0 +1,49 @@
+{
+  "tools": [
+    {
+      "name": "docs_search",
+      "description": "Search a collection",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "public",
+              "team"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_folders",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "open_page",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}

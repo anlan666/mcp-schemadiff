@@ -1,0 +1,23 @@
+name: MCP SchemaDiff
+description: Compare two local tools/list snapshots and append findings to the job summary.
+inputs:
+  before:
+    description: Baseline path in the checkout
+    required: true
+  after:
+    description: Candidate path in the checkout
+    required: true
+  fail-on:
+    description: "Severity gate (breaking, review, any or never)"
+    default: breaking
+runs:
+  using: composite
+  steps:
+    - name: Check MCP tool contracts
+      shell: bash
+      env:
+        OLD: ${{ inputs.before }}
+        NEW: ${{ inputs.after }}
+        POLICY: ${{ inputs.fail-on }}
+      run: |
+        node "$GITHUB_ACTION_PATH/cli.js" --format md --fail-on "$POLICY" -- "$OLD" "$NEW" >> "$GITHUB_STEP_SUMMARY"

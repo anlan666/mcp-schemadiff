@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>MCP SchemaDiff · Review a tool contract</title>
+    <meta
+      name="description"
+      content="Review breaking changes in MCP tools/list snapshots. Nested input rules, output drift and annotation changes in a browser or CI."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <svg viewBox="0 0 32 32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="7" fill="#6842c2" />
+          <path
+            d="M5 7h10v4H5zM5 14h16v4H5zM5 21h10v4H5zM22 6h3v6h-3zM22 20h3v6h-3z"
+            fill="#fff"
+          /></svg
+        ><strong>MCP SchemaDiff</strong>
+      </div>
+      <nav class="row">
+        <span class="muted">Local processing · No uploads</span>
+        <a
+          class="btn"
+          href="https://github.com/anlan666/mcp-schemadiff/blob/main/README.zh-CN.md"
+          target="_blank"
+          rel="noopener"
+          >中文指南</a
+        >
+        <a
+          class="btn"
+          href="https://github.com/anlan666/mcp-schemadiff"
+          target="_blank"
+          rel="noopener"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to process files in this tab.</noscript>
+      <div class="bar intro">
+        <div>
+          <h1>Can old clients still call?</h1>
+          <p>
+            Compare two MCP <code>tools/list</code> snapshots. Inspect exactly what changed before
+            deploying a new server.
+          </p>
+        </div>
+        <div class="row">
+          <button id="demo">Example</button
+          ><button id="swap" aria-label="Swap snapshots">A ⇄ B</button
+          ><button class="primary" id="run">Compare</button>
+        </div>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section class="two">
+        <div id="old" class="stack panel">
+          <div class="bar">
+            <label for="before"><b>A</b> Baseline</label><button id="fileA">Load JSON</button>
+          </div>
+          <textarea id="before" spellcheck="false" rows="6"></textarea>
+        </div>
+        <div id="new" class="stack panel">
+          <div class="bar">
+            <label for="after"><b>B</b> Candidate</label><button id="fileB">Load JSON</button>
+          </div>
+          <textarea id="after" spellcheck="false" rows="6"></textarea>
+        </div>
+      </section>
+      <section class="stack" id="results">
+        <div class="metrics" id="totals"></div>
+        <div class="grid review">
+          <section class="stack panel">
+            <div class="bar">
+              <h2>Change set</h2>
+              <select id="severity" aria-label="Filter by severity">
+                <option value="">All findings</option>
+                <option value="breaking">Breaking</option>
+                <option value="review">Review</option>
+                <option value="info">Info</option>
+              </select>
+            </div>
+            <div id="list"></div>
+            <button id="more">Show more</button>
+          </section>
+          <aside class="panel stack">
+            <span class="overline">Inspection</span>
+            <h2 id="tool"></h2>
+            <code id="path"></code>
+            <div id="snippet" class="stack"></div>
+            <div class="row">
+              <button id="md">Save Markdown</button><button id="json">Save JSON</button>
+            </div>
+          </aside>
+        </div>
+        <p class="muted" id="size"></p>
+      </section>
+      <details class="panel">
+        <summary>How to use these findings</summary>
+        <p>
+          Breaking identifies common input restrictions and removed tools. Review covers uncertain
+          compatibility, output changes and behavior hints. Info covers additions, relaxations and
+          documentation. Always review agent behavior separately. This tool does not call an MCP
+          server or resolve schema references.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <span>MCP SchemaDiff · MIT · No telemetry</span>
+      <div class="row">
+        <a href="https://github.com/anlan666/mcp-schemadiff#readme" target="_blank" rel="noopener"
+          >Documentation</a
+        ><a href="https://github.com/anlan666/mcp-schemadiff/issues" target="_blank" rel="noopener"
+          >Report an issue</a
+        >
+      </div>
+    </footer>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

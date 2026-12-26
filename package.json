@@ -1,0 +1,27 @@
+{
+  "name": "@anlan666/mcp-schemadiff",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Review breaking changes in MCP tools/list snapshots. Nested input rules, output drift and annotation changes in a browser or CI.",
+  "license": "MIT",
+  "main": "docs/core.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": "github:anlan666/mcp-schemadiff",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "json-schema",
+    "cli",
+    "breaking-changes",
+    "github-actions",
+    "developer-tools"
+  ],
+  "bin": {
+    "mcp-schemadiff": "cli.js"
+  }
+}

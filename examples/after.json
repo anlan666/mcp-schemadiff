@@ -1,0 +1,54 @@
+{
+  "tools": [
+    {
+      "name": "docs_search",
+      "description": "Search a collection",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "public"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 50
+          }
+        },
+        "required": [
+          "q",
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "list_spaces",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "open_page",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
