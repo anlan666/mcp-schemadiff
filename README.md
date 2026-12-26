@@ -55,3 +55,16 @@ Supply a tool array, `{ "tools": [...] }` or a JSON-RPC result with `result.tool
 - Reports include tool names and paths. Review them before sharing. Local files in the web interface are limited to 8 MiB each. The [source archive](https://github.com/anlan666/mcp-schemadiff/archive/refs/heads/main.zip) works offline.
 
 New rule proposals are welcome with one breaking and one compatible synthetic pair in [test](test).
+
+<!-- portable -->
+
+## Carry a single HTML file
+
+Open the demo in [English](https://anlan666.github.io/mcp-schemadiff/?lang=en) or [简体中文](https://anlan666.github.io/mcp-schemadiff/?lang=zh). Switch languages from the header. With Node.js 20+ you can also turn a reviewed checkout into one self-contained file. Keep it on a USB drive or use it on a machine without internet access.
+
+```sh
+node scripts/standalone.js > mcp-schemadiff.html
+node --test
+```
+
+Open `mcp-schemadiff.html` in a modern desktop browser. Each script, the stylesheet, the icon and the MIT license are included. The builder reads the checked-in files only. It has no access to a browser session. Documentation links still need a network connection.

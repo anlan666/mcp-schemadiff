@@ -6,10 +6,10 @@ const esc = (value) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
-const metric = (title, value) => `<div><small>${esc(title)}</small><b>${esc(value)}</b></div>`
+const metric = (title, value) => `<div><small>${esc(say(title))}</small><b>${esc(value)}</b></div>`
 function notice(message = '', bad = false) {
   const banner = $('#notice')
-  banner.textContent = message
+  banner.textContent = say(message)
   banner.classList.toggle('bad', bad)
 }
 function save(name, data, mime = 'application/json') {
@@ -77,29 +77,19 @@ function run() {
     r = compare(a, b)
     prev = collect(a)
     next = collect(b)
-    $('#totals').innerHTML = [
-      ['Breaking', r.totals.breaking],
-      ['Review', r.totals.review],
-      ['Info', r.totals.info],
-      ['Tool count', r.before + ' → ' + r.after],
-    ]
-      .map((x) => metric(...x))
-      .join('')
-    const d = r.bytesAfter - r.bytesBefore
-    $('#size').textContent =
-      `Serialized tools array · ${r.bytesBefore} → ${r.bytesAfter} bytes (${d > 0 ? '+' : ''}${d}). Size is UTF-8 bytes, not tokens.`
+    summaryLabels()
     $('#results').hidden = false
     $('#severity').value = ''
     notice()
     render()
   } catch (e) {
     $('#results').hidden = true
-    notice('Check snapshots. ' + e.message, true)
+    notice(say('Check snapshots. ', '请检查快照。') + e.message, true)
   }
 }
 function inspect(c) {
-  $('#tool').textContent = c ? c.tool : 'No findings'
-  $('#path').textContent = c ? c.path : 'Try another filter or snapshot.'
+  $('#tool').textContent = c ? c.tool : say('No findings')
+  $('#path').textContent = c ? c.path : say('Try another filter or snapshot.')
   $('#snippet').replaceChildren()
   if (!c) return
   function lookup(map) {
@@ -114,17 +104,17 @@ function inspect(c) {
     return value
   }
   for (const [map, label] of [
-    [prev, 'A / Baseline'],
-    [next, 'B / Candidate'],
+    [prev, say('A / Baseline')],
+    [next, say('B / Candidate')],
   ]) {
-    const s = JSON.stringify(lookup(map), null, 2) ?? 'Absent'
+    const s = JSON.stringify(lookup(map), null, 2) ?? say('Absent')
     $('#snippet').insertAdjacentHTML(
       'beforeend',
       `<div><small>${label}</small><pre>${esc(s.length > 6000 ? s.slice(0, 6000) + '…' : s)}</pre></div>`,
     )
   }
 }
-function render() {
+function render(selected = 0) {
   const severity = $('#severity').value
   const filtered = r.changes.filter((x) => !severity || x.level === severity)
   $('#more').hidden = filtered.length <= limit
@@ -133,16 +123,16 @@ function render() {
       .slice(0, limit)
       .map(
         (c, i) =>
-          `<button data-i="${i}" aria-pressed="${i === 0}"><span class="pill ${c.level === 'review' ? 'review-tag' : c.level}">${c.level}</span>${esc(c.reason)}<small>${esc(c.tool)} · ${esc(c.path)}</small></button>`,
+          `<button data-i="${i}" aria-pressed="${i === selected}"><span class="pill ${c.level === 'review' ? 'review-tag' : c.level}">${say(c.level)}</span>${esc(say(c.reason))}<small>${esc(c.tool)} · ${esc(c.path)}</small></button>`,
       )
-      .join('') || 'No changes in this view.'
+      .join('') || say('No changes in this view.')
   $('#list').onclick = (e) => {
     const btn = e.target.closest('button')
     if (!btn) return
     $$('#list button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
     inspect(filtered[Number(btn.dataset.i)])
   }
-  inspect(filtered[0])
+  inspect(filtered[selected])
 }
 function demo() {
   const e = example()
@@ -183,3 +173,26 @@ $('#severity').onchange = () => {
 $('#json').onclick = () => save('tool-changes.json', JSON.stringify(r, null, 2))
 $('#md').onclick = () => save('tool-changes.md', markdown(r), 'text/markdown')
 demo()
+
+function summaryLabels() {
+  $('#totals').innerHTML = [
+    ['Breaking', r.totals.breaking],
+    ['Review', r.totals.review],
+    ['Info', r.totals.info],
+    ['Tool count', r.before + ' → ' + r.after],
+  ]
+    .map((x) => metric(...x))
+    .join('')
+  const d = r.bytesAfter - r.bytesBefore
+  $('#size').textContent = say(
+    `Serialized tools array · ${r.bytesBefore} → ${r.bytesAfter} bytes (${d > 0 ? '+' : ''}${d}). Size is UTF-8 bytes, not tokens.`,
+    `序列化工具数组 · ${r.bytesBefore} → ${r.bytesAfter} 字节（${d > 0 ? '+' : ''}${d}）。按 UTF-8 字节计量，与模型令牌数不同。`,
+  )
+}
+
+LocaleUI.onChange(() => {
+  if (!r || $('#results').hidden) return
+  const selected = Number($('#list button[aria-pressed="true"]')?.dataset.i || 0)
+  summaryLabels()
+  render(selected)
+})
